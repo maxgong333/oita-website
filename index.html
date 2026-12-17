@@ -288,6 +288,16 @@ footer {
 .ntk-price-row{display:flex;align-items:baseline;justify-content:space-between;gap:1rem;padding-top:0.9rem;border-top:1px solid rgba(44,31,20,0.12);margin-bottom:1.1rem;}
 .ntk-price-item{font-family:'Sora',sans-serif;font-size:0.8rem;color:var(--stone);}
 .ntk-price-val{font-family:'Cormorant Garamond',serif;font-weight:700;font-size:1.3rem;color:var(--terra);margin-left:0.35rem;}
+.ntk-head{background:var(--brown);padding:1.5rem 1.4rem 1.2rem;flex-shrink:0;border-bottom:2px solid var(--terra);}
+.ntk-head .ntk-title{color:var(--gold2);margin:0;}
+.ntk-head .ntk-chip{margin-bottom:0.6rem;}
+.ntk-card{max-width:420px;}
+.ntk-list{margin-bottom:1.1rem;}
+.ntk-item{display:flex;justify-content:space-between;gap:1rem;padding:0.75rem 0;border-bottom:1px solid rgba(44,31,20,0.12);}
+.ntk-item:first-child{padding-top:0;}
+.ntk-iname{font-family:'Cormorant Garamond',serif;font-size:1.25rem;font-weight:600;color:var(--brown);line-height:1.2;}
+.ntk-idesc{font-family:'Sora',sans-serif;font-size:0.74rem;line-height:1.5;color:var(--stone);margin-top:0.2rem;}
+.ntk-iprice{font-family:'Cormorant Garamond',serif;font-weight:700;font-size:1.2rem;color:var(--terra);white-space:nowrap;}
 .ntk-actions{display:flex;flex-direction:column;gap:0.6rem;}
 .ntk-cta{display:block;text-align:center;font-family:'Sora',sans-serif;font-size:0.82rem;font-weight:600;letter-spacing:0.02em;padding:0.8rem 1rem;border-radius:7px;background:var(--brown);color:var(--cream);text-decoration:none;transition:background 0.2s ease;}
 .ntk-cta:hover{background:var(--brown2);}
@@ -335,21 +345,21 @@ footer {
 </head>
 <body>
 
-<!-- NEW DISH POPUP -->
+<!-- NEW MENU POPUP (shows once per day) -->
 <div class="ntk-overlay" id="ntkPopup">
   <div class="ntk-card">
     <button class="ntk-close" id="ntkClose" aria-label="Close">&times;</button>
-    <div class="ntk-img-wrap"><img src="takoyaki.jpg" alt="Takoyaki"></div>
+    <div class="ntk-head"><span class="ntk-chip">New on the Menu</span><h3 class="ntk-title">Fresh from the Kitchen</h3></div>
     <div class="ntk-body">
-      <span class="ntk-chip">New on the Menu</span>
-      <h3 class="ntk-title">Takoyaki</h3>
-      <p class="ntk-desc">Japanese octopus balls topped with takoyaki sauce, Japanese mayonnaise, dried parsley &amp; bonito flakes.</p>
-      <div class="ntk-price-row">
-        <div class="ntk-price-item">3pc<span class="ntk-price-val">$12</span></div>
-        <div class="ntk-price-item">5pc<span class="ntk-price-val">$18</span></div>
+      <div class="ntk-list">
+        <div class="ntk-item"><div><div class="ntk-iname">Sliders</div><div class="ntk-idesc">Wagyu beef, house sauce, aged white cheddar<br>Tiger prawn katsu, kizami wasabi aioli<br>Chicken tempura, spicy aioli, Japanese pickles</div></div><div class="ntk-iprice">$23</div></div>
+        <div class="ntk-item"><div><div class="ntk-iname">Tonkotsu Ramen</div><div class="ntk-idesc">48 hour bone broth, house cured bacon, garlic chili oil, scallion, egg</div></div><div class="ntk-iprice">$24</div></div>
+        <div class="ntk-item"><div><div class="ntk-iname">Lobster Ramen</div><div class="ntk-idesc">Salt &amp; pepper fried lobster, spicy miso lobster broth, scallion, egg</div></div><div class="ntk-iprice">$34</div></div>
+        <div class="ntk-item"><div><div class="ntk-iname">Wagyu Steak</div><div class="ntk-idesc">A5 Japanese wagyu, black garlic butter ponzu, shiso</div></div><div class="ntk-iprice">$45</div></div>
+        <div class="ntk-item"><div><div class="ntk-iname">Oita Mojito</div><div class="ntk-idesc">Rum, yuzu syrup, shiso, sparkling water &middot; also available non-alcoholic ($12)</div></div><div class="ntk-iprice">$19</div></div>
       </div>
       <div class="ntk-actions">
-        <a href="menu.html#kitchen" class="ntk-cta">View Full Menu</a>
+        <a href="menu.html" class="ntk-cta">View Full Menu</a>
         <button class="ntk-dismiss" id="ntkDismiss">Maybe Later</button>
       </div>
     </div>
@@ -605,9 +615,19 @@ document.querySelectorAll('.reveal').forEach(el => ro.observe(el));
     popup.classList.add('open');
     document.body.style.overflow = 'hidden';
   }
-  window.addEventListener('load', function(){
-    setTimeout(openPopup, 700);
-  });
+  var KEY = 'oitaNewMenuPopupDay';
+  var d = new Date();
+  var today = d.getFullYear() + '-' + (d.getMonth()+1) + '-' + d.getDate();
+  var seen = null;
+  try { seen = localStorage.getItem(KEY); } catch(e) {}
+  if (seen !== today) {
+    window.addEventListener('load', function(){
+      setTimeout(function(){
+        openPopup();
+        try { localStorage.setItem(KEY, today); } catch(e) {}
+      }, 700);
+    });
+  }
   document.getElementById('ntkClose').addEventListener('click', closePopup);
   document.getElementById('ntkDismiss').addEventListener('click', closePopup);
   popup.addEventListener('click', function(e){
